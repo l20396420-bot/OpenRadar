@@ -1,0 +1,33 @@
+name: Bootstrap source import
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and verify the source bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/openradar-src.tar.gz "https://tmpfiles.org/dl/1798655116.f6aacb13b4918acb/wFeGwhQV7CwE/openradar-src.tar.gz"
+          echo "ebebcc8d92575f9c1241c82dfe0f6e1166a2593c75a4adf118011a5cde2dd151  /tmp/openradar-src.tar.gz" | sha256sum -c -
+          rm -rf /tmp/openradar-src && mkdir -p /tmp/openradar-src
+          tar -xzf /tmp/openradar-src.tar.gz -C /tmp/openradar-src --strip-components=1
+
+      - name: Replace repository tree with the full source
+        run: |
+          set -euo pipefail
+          rsync -a --delete --exclude '.git/' /tmp/openradar-src/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Import OpenRadar source: Rust core, Wasm UI, iOS shell, CI and docs"
+          git push origin HEAD:main
