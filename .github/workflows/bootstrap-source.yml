@@ -16,7 +16,7 @@ jobs:
       - name: Download and verify the source bundle
         run: |
           set -euo pipefail
-          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/openradar-src.tar.gz "https://tmpfiles.org/dl/1798655116.f6aacb13b4918acb/wFeGwhQV7CwE/openradar-src.tar.gz"
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/openradar-src.tar.gz "https://envs.sh/oGP25Xtl.gz"
           echo "ebebcc8d92575f9c1241c82dfe0f6e1166a2593c75a4adf118011a5cde2dd151  /tmp/openradar-src.tar.gz" | sha256sum -c -
           rm -rf /tmp/openradar-src && mkdir -p /tmp/openradar-src
           tar -xzf /tmp/openradar-src.tar.gz -C /tmp/openradar-src --strip-components=1
